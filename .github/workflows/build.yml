@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Susun folder
+        run: |
+          mkdir -p jni
+          cp main.cpp rain.h Android.mk Application.mk jni/
+      - name: Ambil SDK AML
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader.git /tmp/aml
+          cp -r /tmp/aml/template_of_mod/mod jni/mod
+      - name: Compile
+        run: $ANDROID_NDK_LATEST_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=jni/Android.mk NDK_APPLICATION_MK=jni/Application.mk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RMZREALICTISRAIN
+          path: libs/
